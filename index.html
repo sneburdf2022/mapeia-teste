@@ -1,0 +1,1145 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>MapeiAí Experience</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+:root{
+  --bg:#f7f5ff;
+  --surface:rgba(124,58,237,0.06);
+  --surface2:rgba(124,58,237,0.1);
+  --border:rgba(124,58,237,0.14);
+  --purple:#7C3AED;
+  --purple-light:#6D28D9;
+  --teal:#0D9488;
+  --pink:#9333EA;
+  --amber:#d97706;
+  --green:#0F766E;
+  --text:#1a0f3a;
+  --muted:rgba(26,15,58,0.55);
+  --grad:linear-gradient(135deg,#7C3AED,#0D9488);
+  --grad-fm:linear-gradient(135deg,#0D9488,#14B8A6);
+}
+html,body{height:100%;overflow:hidden}
+body{background:var(--bg);color:var(--text);font-family:'Segoe UI',system-ui,-apple-system,sans-serif;position:relative}
+
+/* ── ORBS & STARS ── */
+.bg-orbs{position:fixed;inset:0;pointer-events:none;z-index:0;overflow:hidden}
+.orb{position:absolute;border-radius:50%;filter:blur(80px);animation:orbFloat 12s ease-in-out infinite alternate}
+.orb1{width:500px;height:500px;background:rgba(124,58,237,.10);top:-100px;left:-150px}
+.orb2{width:400px;height:400px;background:rgba(13,148,136,.08);bottom:-80px;right:-120px;animation-delay:-4s}
+.orb3{width:300px;height:300px;background:rgba(147,51,234,.06);top:40%;left:30%;animation-delay:-8s}
+@keyframes orbFloat{0%{transform:scale(1) translate(0,0)}100%{transform:scale(1.15) translate(30px,20px)}}
+.stars{position:fixed;inset:0;pointer-events:none;z-index:0}
+@keyframes twinkle{0%,100%{opacity:.1}50%{opacity:.6}}
+
+/* ── SCREENS ── */
+.screen{
+  position:fixed;inset:0;z-index:1;
+  display:flex;flex-direction:column;align-items:center;justify-content:center;
+  padding:20px;opacity:0;pointer-events:none;
+  transition:opacity .45s ease,transform .45s ease;
+  transform:translateX(40px);overflow-y:auto;
+}
+.screen.active{opacity:1;pointer-events:all;transform:translateX(0)}
+.screen.exit{opacity:0;transform:translateX(-40px);pointer-events:none}
+
+/* ── FLOATING ANIMATION ── */
+@keyframes floatY{0%,100%{transform:translateY(0)}50%{transform:translateY(-10px)}}
+@keyframes ringPulse{0%{transform:translate(-50%,-50%) scale(.7);opacity:.8}100%{transform:translate(-50%,-50%) scale(1.6);opacity:0}}
+@keyframes fadeSlide{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:translateY(0)}}
+@keyframes popIn{from{opacity:0;transform:scale(.75)}to{opacity:1;transform:scale(1)}}
+@keyframes slideUp{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:translateY(0)}}
+
+/* ── CHIPS ── */
+.chip{display:inline-flex;align-items:center;gap:7px;border-radius:50px;padding:5px 16px;font-size:11px;letter-spacing:3px;text-transform:uppercase;font-weight:700}
+.chip-teal{background:rgba(13,148,136,.1);border:1px solid rgba(13,148,136,.35);color:#0D9488}
+.chip-green{background:rgba(15,118,110,.1);border:1px solid rgba(15,118,110,.35);color:#0F766E}
+.chip-purple{background:rgba(124,58,237,.1);border:1px solid rgba(124,58,237,.35);color:#6D28D9}
+
+/* ── BUTTONS ── */
+.btn-pri{display:inline-flex;align-items:center;gap:12px;color:#fff;padding:15px 42px;border-radius:50px;border:none;cursor:pointer;font-size:16px;font-weight:800;letter-spacing:2px;text-transform:uppercase;transition:transform .25s,box-shadow .25s;position:relative;overflow:hidden}
+.btn-pri.grad-purple{background:var(--grad);box-shadow:0 4px 32px rgba(139,92,246,.45)}
+.btn-pri.grad-teal{background:var(--grad-fm);box-shadow:0 4px 28px rgba(6,182,212,.35)}
+.btn-pri::after{content:'';position:absolute;inset:0;background:linear-gradient(135deg,rgba(255,255,255,.15),transparent);opacity:0;transition:opacity .25s}
+.btn-pri:hover{transform:translateY(-3px)}.btn-pri:hover::after{opacity:1}.btn-pri:active{transform:translateY(-1px)}
+
+.btn-wide{display:inline-flex;align-items:center;gap:12px;color:#fff;padding:15px 34px;border-radius:14px;border:none;cursor:pointer;font-size:15px;font-weight:800;transition:transform .25s,box-shadow .25s;width:100%;justify-content:center}
+.btn-wide.grad-purple{background:var(--grad);box-shadow:0 4px 28px rgba(139,92,246,.4)}
+.btn-wide.grad-teal{background:var(--grad-fm);box-shadow:0 4px 28px rgba(6,182,212,.35)}
+.btn-wide:hover{transform:translateY(-2px)}
+.arrow{font-size:18px;transition:transform .25s}.btn-wide:hover .arrow{transform:translateX(5px)}
+
+/* ── CARDS ── */
+.card{background:#fff;border:1px solid rgba(124,58,237,.14);border-radius:20px;padding:18px 20px;box-shadow:0 2px 12px rgba(124,58,237,.07)}
+.card.teal-border{border-color:rgba(6,182,212,.2)}.card.green-border{border-color:rgba(16,185,129,.2)}
+.card-title{font-size:10px;letter-spacing:3px;text-transform:uppercase;color:var(--teal);font-weight:700;margin-bottom:14px}
+.card-title-green{font-size:10px;letter-spacing:3px;text-transform:uppercase;color:var(--green);font-weight:700;margin-bottom:14px}
+.card-title-amber{font-size:10px;letter-spacing:3px;text-transform:uppercase;color:var(--amber);font-weight:700;margin-bottom:14px}
+
+/* ── TAGS ── */
+.tags{display:flex;flex-wrap:wrap;gap:8px}
+.tag{border-radius:50px;padding:6px 14px;font-size:13px;font-weight:600;animation:popIn .4s ease both}
+.tag-purple{background:rgba(124,58,237,.1);border:1px solid rgba(124,58,237,.3);color:#6D28D9}
+.tag-teal{background:rgba(13,148,136,.1);border:1px solid rgba(13,148,136,.3);color:#0D9488}
+.tag-green{background:rgba(15,118,110,.1);border:1px solid rgba(15,118,110,.3);color:#0F766E}
+
+/* ──────────────────────────────────────
+   TELA MESTRE — MAPEIAÍ EXPERIENCE
+────────────────────────────────────── */
+#screen-master{gap:22px;text-align:center}
+
+.master-logo-wrap{position:relative;width:130px;height:130px;margin:0 auto}
+.master-logo-svg{display:block;margin:0 auto;animation:floatY 3s ease-in-out infinite;filter:drop-shadow(0 6px 18px rgba(0,212,180,.35))}
+.ring{position:absolute;top:50%;left:50%;border-radius:50%;border:2px solid;transform:translate(-50%,-50%) scale(.8);opacity:0;animation:ringPulse 2.4s ease-out infinite}
+.ring1{width:100px;height:100px;border-color:rgba(124,58,237,.55)}
+.ring2{width:140px;height:140px;border-color:rgba(13,148,136,.35);animation-delay:.6s}
+.ring3{width:180px;height:180px;border-color:rgba(147,51,234,.2);animation-delay:1.2s}
+
+.master-brand{font-size:clamp(30px,7vw,52px);font-weight:900;line-height:1.1;background:linear-gradient(135deg,#6D28D9 0%,#7C3AED 50%,#0D9488 100%);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text}
+.master-tagline{font-size:clamp(16px,3.5vw,22px);font-weight:700;color:var(--text);opacity:.9}
+.master-card{max-width:440px;background:var(--surface);border:1px solid var(--border);border-radius:18px;padding:20px 24px;backdrop-filter:blur(12px);font-size:clamp(13px,2.5vw,15px);line-height:1.85;color:var(--muted);text-align:left}
+.master-card strong{color:var(--text)}
+.time-badge{display:inline-flex;align-items:center;gap:8px;background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.1);border-radius:50px;padding:7px 18px;font-size:13px;color:var(--muted);font-weight:500}
+.time-badge strong{color:var(--text)}
+.brand-author{font-size:11px;color:rgba(255,255,255,.22);letter-spacing:2px;text-transform:uppercase}
+
+/* ──────────────────────────────────────
+   ESTAÇÃO IDENTIDADE — INTRO
+────────────────────────────────────── */
+#screen-intro{gap:20px;text-align:center}
+.intro-title{font-size:clamp(28px,7vw,50px);font-weight:900;line-height:1.1;background:linear-gradient(135deg,#6D28D9 0%,#7C3AED 50%,#0D9488 100%);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text}
+.intro-sub{font-size:clamp(14px,3vw,18px);color:var(--muted)}
+.intro-card{max-width:440px;background:var(--surface);border:1px solid var(--border);border-radius:18px;padding:20px 24px;backdrop-filter:blur(12px);font-size:clamp(13px,2.5vw,15px);line-height:1.85;color:var(--muted);text-align:left}
+.intro-card strong{color:var(--text)}
+
+/* ──────────────────────────────────────
+   PERGUNTAS
+────────────────────────────────────── */
+#screen-questions{justify-content:flex-start;padding-top:56px;padding-bottom:40px;gap:0}
+.prog-bar-wrap{position:fixed;top:0;left:0;right:0;height:3px;background:rgba(124,58,237,.12);z-index:100}
+.prog-fill{height:100%;background:var(--grad);transition:width .5s ease;border-radius:2px}
+.dots-row{position:fixed;top:14px;left:50%;transform:translateX(-50%);display:flex;gap:8px;z-index:100}
+.dot{width:7px;height:7px;border-radius:50%;background:rgba(124,58,237,.2);transition:all .3s}
+.dot.done{background:rgba(124,58,237,.7)}.dot.active{background:var(--teal);transform:scale(1.6)}
+.q-wrap{width:100%;max-width:620px;animation:fadeSlide .4s ease}
+.q-phase{font-size:10px;letter-spacing:3px;text-transform:uppercase;color:var(--teal);font-weight:700;margin-bottom:6px}
+.q-text{font-size:clamp(18px,4vw,25px);font-weight:800;line-height:1.3;margin-bottom:6px}
+.q-hint{font-size:12px;color:var(--purple-light);text-align:right;margin-bottom:14px}
+.opts-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.opts-grid.g3{grid-template-columns:repeat(3,1fr)}
+@media(max-width:500px){.opts-grid.g3{grid-template-columns:1fr 1fr}}
+.opt{background:#fff;border:1.5px solid rgba(124,58,237,.18);border-radius:14px;padding:13px 10px;text-align:center;cursor:pointer;transition:all .22s;font-size:clamp(12px,2.4vw,14px);color:var(--text);display:flex;align-items:center;justify-content:center;flex-direction:column;gap:5px;min-height:74px;line-height:1.3;position:relative;overflow:hidden;box-shadow:0 2px 8px rgba(124,58,237,.06);user-select:none}
+.opt-icon{font-size:22px}.opt::before{content:'';position:absolute;inset:0;background:linear-gradient(135deg,rgba(124,58,237,.1),rgba(13,148,136,.08));opacity:0;transition:opacity .25s}
+.opt:hover{border-color:rgba(124,58,237,.5);transform:translateY(-2px);box-shadow:0 5px 22px rgba(124,58,237,.18)}.opt:hover::before{opacity:1}
+.opt.sel{border-color:var(--purple);background:rgba(124,58,237,.08);box-shadow:0 0 18px rgba(124,58,237,.2)}.opt.sel::before{opacity:1}
+.opt-check{position:absolute;top:6px;right:8px;font-size:11px;background:var(--purple);color:#fff;border-radius:50%;width:18px;height:18px;display:flex;align-items:center;justify-content:center;opacity:0;transition:opacity .2s,transform .2s;transform:scale(.5)}
+.opt.sel .opt-check{opacity:1;transform:scale(1)}.opt-label{position:relative;z-index:1;font-weight:500}
+.btn-next{display:block;width:100%;max-width:620px;padding:15px;margin-top:14px;background:var(--grad);color:#fff;font-size:15px;font-weight:800;letter-spacing:1px;border:none;border-radius:14px;cursor:pointer;transition:all .25s;opacity:.3;pointer-events:none}
+.btn-next.on{opacity:1;pointer-events:all}.btn-next.on:hover{transform:translateY(-2px);box-shadow:0 8px 28px rgba(139,92,246,.5)}
+
+/* ──────────────────────────────────────
+   RESULTADO — IDENTIDADE
+────────────────────────────────────── */
+#screen-result{justify-content:flex-start;padding-top:28px;padding-bottom:50px;gap:0;align-items:center}
+.result-wrap{width:100%;max-width:620px;display:flex;flex-direction:column;gap:14px}
+.res-header{text-align:center;padding:20px 0 8px}
+.profile-emoji{font-size:64px;display:block;margin:6px auto 12px;animation:floatY 3s ease-in-out infinite}
+.profile-name{font-size:clamp(24px,6vw,38px);font-weight:900;line-height:1.1;background:linear-gradient(135deg,#fff 0%,#c4b5fd 50%,#67e8f9 100%);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;margin-bottom:10px}
+.profile-desc{font-size:clamp(13px,2.5vw,15px);color:var(--muted);line-height:1.75;max-width:480px;margin:0 auto}
+.skill-row{margin-bottom:12px}
+.skill-meta{display:flex;justify-content:space-between;margin-bottom:5px;font-size:13px}
+.skill-name{color:var(--text);font-weight:500;display:flex;align-items:center;gap:8px}
+.skill-dot{width:7px;height:7px;border-radius:50%;background:var(--grad)}
+.skill-pct{color:var(--purple-light);font-weight:700;font-size:12px}
+.bar-bg{height:5px;background:rgba(124,58,237,.12);border-radius:3px;overflow:hidden}
+.bar-fill{height:100%;background:var(--grad);border-radius:3px;width:0%;transition:width 1.1s cubic-bezier(.25,.8,.25,1)}
+.bar-fill.teal{background:var(--grad-fm)}
+.env{display:flex;align-items:center;gap:14px;padding:13px 14px;background:rgba(124,58,237,.04);border:1px solid rgba(124,58,237,.1);border-radius:12px;margin-bottom:8px;animation:slideUp .4s ease both}
+.env-icon{font-size:26px;flex-shrink:0}
+.env-txt strong{display:block;color:var(--text);font-size:14px;font-weight:700;margin-bottom:2px}
+.env-txt span{color:var(--muted);font-size:13px}
+.radar-wrap{display:flex;justify-content:center;padding:8px 0}
+.result-cta{text-align:center;padding:8px 0}
+.cta-desc{font-size:14px;color:var(--muted);line-height:1.75;margin-bottom:16px}
+.cta-desc strong{color:var(--text)}
+
+/* ──────────────────────────────────────
+   FUTURE MATCH — GERAL
+────────────────────────────────────── */
+#screen-fm-intro{gap:22px;text-align:center}
+.rocket-wrap{position:relative;width:120px;height:120px;margin:0 auto}
+.rocket-emoji{font-size:64px;line-height:120px;display:block;animation:floatY 3s ease-in-out infinite}
+.ring-teal{border-color:rgba(6,182,212,.5)!important}.ring-green{border-color:rgba(16,185,129,.3)!important}
+.fm-title{font-size:clamp(28px,7vw,50px);font-weight:900;line-height:1.1;background:linear-gradient(135deg,#0D9488 0%,#14B8A6 100%);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text}
+
+.mini-profile-card{max-width:400px;background:#fff;border:1px solid rgba(13,148,136,.25);border-radius:16px;padding:16px 20px;display:flex;align-items:center;gap:14px;box-shadow:0 2px 10px rgba(13,148,136,.1)}
+.mini-profile-emoji{font-size:36px;flex-shrink:0}
+.mini-profile-info p{font-size:10px;letter-spacing:2px;text-transform:uppercase;color:var(--teal);font-weight:600;margin-bottom:4px}
+.mini-profile-info strong{font-size:16px;font-weight:800;color:var(--text)}
+
+.fm-screen{justify-content:flex-start;padding-top:28px;padding-bottom:50px;align-items:center}
+.fm-wrap{width:100%;max-width:620px;display:flex;flex-direction:column;gap:14px}
+.fm-header{text-align:center;padding:10px 0 6px}
+.fm-station-label{font-size:10px;letter-spacing:3px;text-transform:uppercase;color:var(--green);font-weight:700;margin-bottom:10px}
+.fm-section-title{font-size:clamp(20px,5vw,30px);font-weight:900;line-height:1.2;background:linear-gradient(135deg,#fff 0%,#67e8f9 50%,#6ee7b7 100%);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;margin-bottom:8px}
+.fm-intro-text{font-size:clamp(13px,2.5vw,15px);color:var(--muted);line-height:1.85;max-width:480px;margin:0 auto}
+.fm-intro-text strong{color:var(--text)}
+
+.fm-prog-wrap{position:fixed;top:0;left:0;right:0;height:3px;z-index:100}
+.fm-prog-bg{position:absolute;inset:0;background:rgba(255,255,255,.07)}
+.fm-prog-fill{height:100%;background:var(--grad-fm);transition:width .5s ease;border-radius:2px}
+.fm-step-count{position:fixed;top:12px;right:16px;font-size:11px;color:var(--teal);font-weight:700;letter-spacing:1px;z-index:100}
+
+.amb-tag{background:rgba(13,148,136,.08);border:1px solid rgba(13,148,136,.3);color:#0D9488;padding:8px 16px;border-radius:50px;font-size:13px;font-weight:600;display:inline-flex;align-items:center;gap:6px;animation:popIn .4s ease both}
+
+.careers-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+@media(max-width:480px){.careers-grid{grid-template-columns:1fr 1fr}}
+.career-card{background:#fff;border:1px solid rgba(13,148,136,.15);border-radius:14px;padding:14px 10px;text-align:center;animation:slideUp .5s ease both;cursor:default;transition:transform .2s,box-shadow .2s;box-shadow:0 2px 8px rgba(13,148,136,.07)}
+.career-card:hover{transform:translateY(-3px);box-shadow:0 6px 20px rgba(13,148,136,.15);border-color:rgba(13,148,136,.35)}
+.career-icon{font-size:26px;display:block;margin-bottom:7px}
+.career-name{font-size:13px;font-weight:700;color:var(--text)}
+
+.future-grid{display:flex;flex-wrap:wrap;gap:10px}
+.future-tag{background:rgba(15,118,110,.07);border:1px solid rgba(15,118,110,.25);color:#0F766E;padding:9px 18px;border-radius:50px;font-size:13px;font-weight:700;animation:popIn .5s ease both;cursor:default;transition:all .2s}
+.future-tag:hover{background:rgba(15,118,110,.14);box-shadow:0 0 16px rgba(15,118,110,.15)}
+
+.fskill{display:flex;align-items:center;gap:14px;padding:11px 14px;background:rgba(13,148,136,.05);border:1px solid rgba(13,148,136,.12);border-radius:12px;margin-bottom:8px;animation:slideUp .4s ease both}
+.fskill-icon{font-size:22px;flex-shrink:0}
+.fskill-info strong{display:block;color:var(--text);font-size:14px;font-weight:700}
+.fskill-info span{color:var(--muted);font-size:12px}
+
+.quote-block{background:linear-gradient(135deg,rgba(124,58,237,.05),rgba(13,148,136,.04));border:1px solid rgba(124,58,237,.15);border-radius:18px;padding:24px;text-align:center}
+.quote-icon{font-size:36px;display:block;margin-bottom:10px}
+.quote-text{font-size:clamp(14px,3vw,17px);font-weight:700;color:var(--text);line-height:1.7;margin-bottom:8px}
+.quote-sub{font-size:clamp(13px,2.5vw,15px);color:var(--muted);line-height:1.75}
+
+.phrase-row{display:flex;align-items:flex-start;gap:12px;padding:10px 0;border-bottom:1px solid rgba(124,58,237,.08)}
+.phrase-row:last-child{border-bottom:none}
+.phrase-bullet{color:var(--teal);font-size:16px;flex-shrink:0;margin-top:3px}
+.phrase-txt{font-size:clamp(13px,2.5vw,15px);color:var(--muted);line-height:1.65}
+.phrase-txt strong{color:var(--text)}
+
+.big-close{background:linear-gradient(135deg,rgba(124,58,237,.06),rgba(13,148,136,.04));border:1px solid rgba(124,58,237,.18);border-radius:18px;padding:22px;text-align:center}
+.big-close-text{font-size:clamp(16px,3.5vw,20px);font-weight:900;color:var(--text);line-height:1.4;margin-bottom:6px}
+.big-close-sub{font-size:clamp(12px,2.5vw,14px);color:var(--teal);font-weight:600;line-height:1.6}
+
+/* CTA */
+.cta-benefits{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:4px}
+@media(max-width:400px){.cta-benefits{grid-template-columns:1fr}}
+.benefit{background:#fff;border:1px solid rgba(124,58,237,.12);border-radius:12px;padding:14px;display:flex;align-items:center;gap:10px;animation:slideUp .4s ease both;box-shadow:0 2px 8px rgba(124,58,237,.06)}
+.ben-icon{font-size:22px;flex-shrink:0}
+.ben-txt strong{display:block;color:var(--text);font-size:13px;font-weight:800;margin-bottom:2px}
+.ben-txt span{font-size:12px;color:var(--muted);line-height:1.4}
+
+.qr-section{background:#fff;border:1px solid rgba(13,148,136,.2);border-radius:20px;padding:24px;text-align:center;box-shadow:0 2px 12px rgba(13,148,136,.08)}
+.qr-label{font-size:10px;letter-spacing:3px;text-transform:uppercase;color:var(--teal);font-weight:700;margin-bottom:6px}
+.qr-scan-text{font-size:14px;color:var(--muted);margin-bottom:16px;line-height:1.6}
+.qr-scan-text strong{display:block;color:var(--text);font-size:15px;font-weight:700;margin-bottom:4px}
+.bruna-contact{display:flex;align-items:center;justify-content:center;gap:10px;background:rgba(124,58,237,.06);border:1px solid rgba(124,58,237,.2);border-radius:12px;padding:14px}
+.bruna-avatar{font-size:32px}
+.bruna-info strong{display:block;color:var(--text);font-size:14px;font-weight:800}
+.bruna-info span{color:var(--purple-light);font-size:12px}
+
+.restart-row{text-align:center;padding:8px 0}
+.btn-restart{background:rgba(124,58,237,.06);border:1px solid rgba(124,58,237,.2);color:var(--muted);padding:10px 28px;border-radius:50px;font-size:13px;font-weight:600;cursor:pointer;transition:all .2s}
+.btn-restart:hover{background:rgba(124,58,237,.12);color:var(--text)}
+
+/* Particles */
+.particle{position:fixed;border-radius:50%;pointer-events:none;animation:partRise linear infinite;z-index:0}
+@keyframes partRise{0%{transform:translateY(105vh) rotate(0deg);opacity:0}8%{opacity:.5}92%{opacity:.2}100%{transform:translateY(-60px) rotate(720deg);opacity:0}}
+
+/* ──────────────────────────────────────
+   CADASTRO
+────────────────────────────────────── */
+#screen-cadastro{gap:0;justify-content:flex-start;padding-top:32px;padding-bottom:48px;align-items:center}
+.cad-wrap{width:100%;max-width:540px;display:flex;flex-direction:column;gap:16px}
+.cad-title{font-size:clamp(24px,6vw,36px);font-weight:900;line-height:1.15;background:linear-gradient(135deg,#6D28D9 0%,#7C3AED 50%,#0D9488 100%);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;text-align:center}
+.form-card{background:var(--surface);border:1px solid var(--border);border-radius:18px;padding:20px;backdrop-filter:blur(12px);display:flex;flex-direction:column;gap:12px}
+.form-label{font-size:10px;letter-spacing:2.5px;text-transform:uppercase;color:var(--teal);font-weight:700;margin-bottom:2px}
+.field-label{font-size:12px;font-weight:700;color:var(--purple);letter-spacing:.5px;display:block;margin-bottom:4px}
+.form-input{width:100%;background:rgba(255,255,255,.06);border:1.5px solid rgba(255,255,255,.12);border-radius:12px;padding:13px 16px;color:var(--text);font-size:15px;font-family:inherit;outline:none;transition:border-color .2s,box-shadow .2s;-webkit-appearance:none}
+.form-input::placeholder{color:rgba(240,240,255,.35)}
+.form-input:focus{border-color:rgba(139,92,246,.6);box-shadow:0 0 0 3px rgba(139,92,246,.12)}
+.form-group{display:flex;flex-direction:column;gap:6px}
+.momento-label{font-size:10px;letter-spacing:2.5px;text-transform:uppercase;color:var(--purple-light);font-weight:700;margin-bottom:8px;text-align:center}
+.momento-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.momento-card{background:rgba(255,255,255,.04);border:1.5px solid rgba(255,255,255,.1);border-radius:14px;padding:14px 10px;text-align:center;cursor:pointer;transition:all .22s;display:flex;flex-direction:column;align-items:center;gap:6px;user-select:none}
+.momento-card:hover{border-color:rgba(139,92,246,.45);background:rgba(139,92,246,.08)}
+.momento-card.sel{border-color:var(--purple);background:rgba(139,92,246,.18);box-shadow:0 0 18px rgba(139,92,246,.35)}
+.momento-emoji{font-size:26px}
+.momento-txt{font-size:12px;font-weight:700;color:var(--text);line-height:1.3}
+.cad-error{font-size:12px;color:#f87171;text-align:center;min-height:16px;font-weight:600}
+.btn-cad{display:block;width:100%;padding:16px;background:var(--grad);color:#fff;font-size:15px;font-weight:800;letter-spacing:1.5px;border:none;border-radius:14px;cursor:pointer;transition:all .25s;text-transform:uppercase}
+.btn-cad:hover{transform:translateY(-2px);box-shadow:0 8px 30px rgba(139,92,246,.5)}
+.btn-cad:active{transform:translateY(0)}
+</style>
+</head>
+<body>
+
+<div class="bg-orbs"><div class="orb orb1"></div><div class="orb orb2"></div><div class="orb orb3"></div></div>
+<div class="stars" id="stars"></div>
+
+<!-- ══════════════════════════════════════════
+     TELA MESTRE — MAPEIAÍ EXPERIENCE
+════════════════════════════════════════════ -->
+<div id="screen-master" class="screen active">
+  <div class="master-logo-wrap">
+    <div class="ring ring1"></div><div class="ring ring2"></div><div class="ring ring3"></div>
+    <svg class="master-logo-svg" viewBox="0 0 90 108" width="110" height="132" xmlns="http://www.w3.org/2000/svg">
+      <defs>
+        <radialGradient id="pinGrad" cx="38%" cy="28%" r="65%">
+          <stop offset="0%" stop-color="#ffffff"/>
+          <stop offset="100%" stop-color="#c8c8d8"/>
+        </radialGradient>
+        <filter id="brainGlow" x="-40%" y="-40%" width="180%" height="180%">
+          <feGaussianBlur stdDeviation="1.8" result="blur"/>
+          <feMerge><feMergeNode in="blur"/><feMergeNode in="SourceGraphic"/></feMerge>
+        </filter>
+      </defs>
+      <!-- Alfinete de mapa -->
+      <path d="M45 3 C24 3 6 21 6 42 C6 63 45 105 45 105 C45 105 84 63 84 42 C84 21 66 3 45 3Z"
+            fill="url(#pinGrad)" stroke="#b0b0c0" stroke-width="0.5"/>
+      <!-- Círculo interno escuro -->
+      <circle cx="45" cy="40" r="26" fill="#111820"/>
+      <!-- Cérebro — hemisfério esquerdo -->
+      <path d="M30 34 C28 30 29 25 33 24 C34 21 37 21 39 23 C40 21 42 21 44 23 L44 53 C41 54 38 53 35 51 C31 49 29 46 29 42 C26 41 26 38 27 36 C28 35 29 34 30 34Z"
+            fill="none" stroke="#00D4B4" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round" filter="url(#brainGlow)"/>
+      <!-- Cérebro — hemisfério direito -->
+      <path d="M60 34 C62 30 61 25 57 24 C56 21 53 21 51 23 C50 21 48 21 46 23 L46 53 C49 54 52 53 55 51 C59 49 61 46 61 42 C64 41 64 38 63 36 C62 35 61 34 60 34Z"
+            fill="none" stroke="#00D4B4" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round" filter="url(#brainGlow)"/>
+      <!-- Divisória central -->
+      <line x1="45" y1="23" x2="45" y2="53" stroke="#00D4B4" stroke-width="0.9" stroke-dasharray="2.5,2" opacity="0.7" filter="url(#brainGlow)"/>
+      <!-- Dobras esquerda -->
+      <path d="M31 31 C33 29 36 31 34 33" fill="none" stroke="#00D4B4" stroke-width="1.1" stroke-linecap="round" filter="url(#brainGlow)"/>
+      <path d="M30 40 C32 38 35 40 33 42" fill="none" stroke="#00D4B4" stroke-width="1.1" stroke-linecap="round" filter="url(#brainGlow)"/>
+      <!-- Dobras direita -->
+      <path d="M59 31 C57 29 54 31 56 33" fill="none" stroke="#00D4B4" stroke-width="1.1" stroke-linecap="round" filter="url(#brainGlow)"/>
+      <path d="M60 40 C58 38 55 40 57 42" fill="none" stroke="#00D4B4" stroke-width="1.1" stroke-linecap="round" filter="url(#brainGlow)"/>
+      <!-- Ponto de luz no topo do alfinete -->
+      <ellipse cx="35" cy="20" rx="5" ry="3" fill="rgba(255,255,255,0.35)" transform="rotate(-30,35,20)"/>
+    </svg>
+  </div>
+
+  <h1 class="master-brand">MapeiAí<br>Experience</h1>
+  <p class="master-tagline">Seu futuro deixa pistas.</p>
+
+  <div class="master-card">
+    Você não precisa ter todas as respostas agora.<br><br>
+    Mas entender quem você é pode transformar a forma como você escolhe seus caminhos.<br><br>
+    <strong>Explore interesses, reconheça habilidades e descubra possibilidades que combinam com você.</strong>
+  </div>
+
+  <div class="time-badge">⏱️ <strong>5 minutos</strong> de experiência</div>
+
+  <button class="btn-pri grad-purple" onclick="showScreen('screen-cadastro')">
+    🚀 Começar experiência
+  </button>
+
+  <p class="brand-author">Instituto Bruna Lôbo · Desenvolvimento Humano</p>
+</div>
+
+<!-- ══════════════════════════════════════════
+     CADASTRO
+════════════════════════════════════════════ -->
+<div id="screen-cadastro" class="screen">
+  <div class="cad-wrap">
+    <div style="text-align:center"><div class="chip chip-teal">✦ Antes de começar</div></div>
+    <h2 class="cad-title">Vamos nos<br>conhecer? 👋</h2>
+
+    <div class="form-card">
+      <p class="form-label">Dados básicos</p>
+      <div class="form-group">
+        <label class="field-label" for="f-nome">Nome</label>
+        <input id="f-nome" class="form-input" type="text" placeholder="Digite seu nome completo" autocomplete="name" />
+      </div>
+      <div class="form-group">
+        <label class="field-label" for="f-cel">WhatsApp</label>
+        <input id="f-cel" class="form-input" type="tel" placeholder="(DDD) 9 0000-0000" autocomplete="tel" />
+      </div>
+      <div class="form-group">
+        <label class="field-label" for="f-celresp">WhatsApp do responsável</label>
+        <input id="f-celresp" class="form-input" type="tel" placeholder="(DDD) 9 0000-0000" />
+      </div>
+      <div class="form-group">
+        <label class="field-label" for="f-email">E-mail</label>
+        <input id="f-email" class="form-input" type="email" placeholder="seu@email.com" autocomplete="email" />
+      </div>
+      <div class="form-group">
+        <label class="field-label" for="f-serie">Qual série está cursando?</label>
+        <select id="f-serie" class="form-input" style="cursor:pointer">
+          <option value="" disabled selected>Selecione sua série</option>
+          <option value="9º ano">9º ano</option>
+          <option value="1º EM">1º EM</option>
+          <option value="2º EM">2º EM</option>
+          <option value="3º EM">3º EM</option>
+        </select>
+      </div>
+    </div>
+
+    <div class="form-card">
+      <p class="momento-label">Como você está em relação à escolha profissional?</p>
+      <div class="momento-grid">
+        <div class="momento-card" id="mc-0" onclick="selectMomento(this,'Já sei o que quero')">
+          <span class="momento-emoji">😊</span>
+          <span class="momento-txt">Já sei o que quero</span>
+        </div>
+        <div class="momento-card" id="mc-1" onclick="selectMomento(this,'Tenho algumas ideias')">
+          <span class="momento-emoji">🤔</span>
+          <span class="momento-txt">Tenho algumas ideias</span>
+        </div>
+        <div class="momento-card" id="mc-2" onclick="selectMomento(this,'Ainda não sei')">
+          <span class="momento-emoji">😅</span>
+          <span class="momento-txt">Ainda não sei</span>
+        </div>
+        <div class="momento-card" id="mc-3" onclick="selectMomento(this,'Estou bem ansioso')">
+          <span class="momento-emoji">😰</span>
+          <span class="momento-txt">Estou bem ansioso</span>
+        </div>
+      </div>
+    </div>
+
+    <p class="cad-error" id="cad-error"></p>
+    <button class="btn-cad" onclick="submitCadastro()">✨ Começar experiência →</button>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════════
+     ESTAÇÃO 01 — IDENTIDADE: INTRO
+════════════════════════════════════════════ -->
+<div id="screen-intro" class="screen">
+  <div style="position:relative;width:120px;height:120px;margin:0 auto">
+    <div class="ring ring1"></div><div class="ring ring2"></div><div class="ring ring3"></div>
+    <span style="font-size:64px;line-height:120px;display:block;animation:floatY 3s ease-in-out infinite">🧠</span>
+  </div>
+  <div class="chip chip-teal">✦ Estação 01 — Identidade</div>
+  <h1 class="intro-title">Estação<br>Identidade</h1>
+  <p class="intro-sub">Descubra pistas sobre quem você é.</p>
+  <div class="intro-card">
+    Não existe profissão perfeita.<br><br>
+    Mas existem caminhos que fazem mais sentido para algumas pessoas.<br><br>
+    <strong>Antes de pensar no futuro, vamos descobrir um pouco sobre você.</strong>
+  </div>
+  <button class="btn-pri grad-purple" onclick="startExperience()"><span>✨</span> Começar</button>
+</div>
+
+<!-- ══════════════════════════════════════════
+     ESTAÇÃO 01 — PERGUNTAS
+════════════════════════════════════════════ -->
+<div id="screen-questions" class="screen">
+  <div class="prog-bar-wrap"><div class="prog-fill" id="prog-fill"></div></div>
+  <div class="dots-row" id="dots-row"></div>
+  <div class="q-wrap" id="q-wrap"></div>
+  <button class="btn-next" id="btn-next" onclick="nextQ()">Próxima →</button>
+</div>
+
+<!-- ══════════════════════════════════════════
+     ESTAÇÃO 01 — RESULTADO
+════════════════════════════════════════════ -->
+<div id="screen-result" class="screen">
+  <div class="result-wrap" id="result-wrap"></div>
+</div>
+
+<!-- ══════════════════════════════════════════
+     ESTAÇÃO 02 — FUTURE MATCH: INTRO
+════════════════════════════════════════════ -->
+<div id="screen-fm-intro" class="screen">
+  <div class="rocket-wrap">
+    <div class="ring ring1 ring-teal"></div>
+    <div class="ring ring2 ring-green"></div>
+    <div class="ring ring3 ring-teal"></div>
+    <span class="rocket-emoji">🚀</span>
+  </div>
+  <div class="chip chip-green">✦ Estação 02 — Future Match</div>
+  <h1 class="fm-title">Future<br>Match</h1>
+  <p style="font-size:clamp(14px,3vw,17px);color:var(--muted)">Como seu perfil conversa com o futuro?</p>
+
+  <div class="intro-card" style="max-width:460px">
+    Agora vamos conectar suas características, interesses e habilidades com possibilidades profissionais, ambientes de atuação e tendências do futuro do trabalho.<br><br>
+    <strong>Seu perfil não define quem você precisa ser. Mas pode revelar caminhos que fazem mais sentido para você explorar.</strong>
+  </div>
+
+  <div class="mini-profile-card" id="mini-profile-card">
+    <span class="mini-profile-emoji" id="mini-emoji">🧠</span>
+    <div class="mini-profile-info">
+      <p>Perfil identificado</p>
+      <strong id="mini-name">—</strong>
+    </div>
+  </div>
+
+  <button class="btn-pri grad-teal" onclick="showFMProfile()">✨ Continuar exploração</button>
+</div>
+
+<!-- ══════════════════════════════════════════
+     FM — PASSO 01: PERFIL + AMBIENTES
+════════════════════════════════════════════ -->
+<div id="screen-fm-profile" class="screen fm-screen">
+  <div class="fm-prog-wrap"><div class="fm-prog-bg"></div><div class="fm-prog-fill" style="width:20%"></div></div>
+  <div class="fm-step-count">01 / 05</div>
+  <div class="fm-wrap" id="fm-profile-wrap"></div>
+</div>
+
+<!-- ══════════════════════════════════════════
+     FM — PASSO 02: CAMINHOS PROFISSIONAIS
+════════════════════════════════════════════ -->
+<div id="screen-fm-careers" class="screen fm-screen">
+  <div class="fm-prog-wrap"><div class="fm-prog-bg"></div><div class="fm-prog-fill" style="width:40%"></div></div>
+  <div class="fm-step-count">02 / 05</div>
+  <div class="fm-wrap" id="fm-careers-wrap"></div>
+</div>
+
+<!-- ══════════════════════════════════════════
+     FM — PASSO 03: FUTURO + SKILLS
+════════════════════════════════════════════ -->
+<div id="screen-fm-future" class="screen fm-screen">
+  <div class="fm-prog-wrap"><div class="fm-prog-bg"></div><div class="fm-prog-fill" style="width:60%"></div></div>
+  <div class="fm-step-count">03 / 05</div>
+  <div class="fm-wrap" id="fm-future-wrap"></div>
+</div>
+
+<!-- ══════════════════════════════════════════
+     FM — PASSO 04: REFLEXÃO FINAL
+════════════════════════════════════════════ -->
+<div id="screen-fm-reflection" class="screen fm-screen">
+  <div class="fm-prog-wrap"><div class="fm-prog-bg"></div><div class="fm-prog-fill" style="width:80%"></div></div>
+  <div class="fm-step-count">04 / 05</div>
+  <div class="fm-wrap" id="fm-reflection-wrap"></div>
+</div>
+
+<!-- ══════════════════════════════════════════
+     FM — PASSO 05: CTA / QR
+════════════════════════════════════════════ -->
+<div id="screen-fm-cta" class="screen fm-screen">
+  <div class="fm-prog-wrap"><div class="fm-prog-bg"></div><div class="fm-prog-fill" style="width:100%"></div></div>
+  <div class="fm-step-count">05 / 05</div>
+  <div class="fm-wrap" id="fm-cta-wrap"></div>
+</div>
+
+<script>
+/* ══════════════════════════════════════════
+   DADOS — ESTAÇÃO IDENTIDADE
+══════════════════════════════════════════ */
+const QUESTIONS = [
+  {id:1,phase:"Estilo de Funcionamento",text:"Qual dessas situações parece mais com você?",multi:false,
+   opts:[{l:"Liderar um grupo",i:"👥",s:{COM:3,ORG:1}},{l:"Criar algo novo",i:"✨",s:{CRI:3,EXP:1}},
+         {l:"Ajudar pessoas",i:"💛",s:{VIS:3}},{l:"Resolver problemas",i:"⚡",s:{CON:3,EXP:1}},
+         {l:"Investigar ideias",i:"🔍",s:{EXP:3,CON:1}},{l:"Organizar estratégias",i:"🗂️",s:{ORG:3,COM:1}}]},
+  {id:2,phase:"Estilo de Funcionamento",text:"O que normalmente chama mais sua atenção?",multi:false,
+   opts:[{l:"Pessoas",i:"🤝",s:{VIS:3,COM:1}},{l:"Ideias abstratas",i:"💡",s:{EXP:3,CRI:1}},
+         {l:"Tecnologia",i:"💻",s:{CON:2,EXP:2}},{l:"Arte e criatividade",i:"🎨",s:{CRI:3}},
+         {l:"Organização",i:"📊",s:{ORG:3}},{l:"Desafios práticos",i:"🏆",s:{CON:2,COM:1,EXP:1}}]},
+  {id:3,phase:"Estilo de Funcionamento",text:"Em qual situação você perde a noção do tempo?",multi:false,
+   opts:[{l:"Conversando",i:"💬",s:{COM:3,VIS:1}},{l:"Criando",i:"🎭",s:{CRI:3}},
+         {l:"Jogando / competindo",i:"🎮",s:{CON:2,EXP:1}},{l:"Estudando algo curioso",i:"📚",s:{EXP:3,CRI:1}},
+         {l:"Organizando algo",i:"✅",s:{ORG:3}},{l:"Resolvendo desafios",i:"🧩",s:{CON:3,EXP:1}}]},
+  {id:4,phase:"Habilidades Percebidas",text:"O que as pessoas costumam reconhecer em você?",multi:true,max:3,
+   opts:[{l:"Criatividade",i:"🎨",s:{CRI:3}},{l:"Comunicação",i:"💬",s:{COM:3,VIS:1}},
+         {l:"Liderança",i:"👑",s:{COM:2,ORG:1}},{l:"Organização",i:"📋",s:{ORG:3}},
+         {l:"Empatia",i:"💛",s:{VIS:3}},{l:"Curiosidade",i:"🔍",s:{EXP:3,CRI:1}},
+         {l:"Pensamento lógico",i:"🧮",s:{EXP:3,CON:1}},{l:"Resolver problemas",i:"⚡",s:{CON:3,EXP:1}}]},
+  {id:5,phase:"Habilidades Percebidas",text:"Qual dessas habilidades você gostaria de desenvolver mais?",multi:true,max:2,
+   opts:[{l:"Segurança para decidir",i:"🎯",s:{COM:1,ORG:1}},{l:"Comunicação",i:"🗣️",s:{COM:2,VIS:1}},
+         {l:"Liderança",i:"🚀",s:{COM:2,ORG:1}},{l:"Criatividade",i:"✨",s:{CRI:2}},
+         {l:"Organização",i:"📊",s:{ORG:2}},{l:"Inteligência emocional",i:"💙",s:{VIS:2}},
+         {l:"Raciocínio crítico",i:"♟️",s:{EXP:2,CON:1}},{l:"Autoconfiança",i:"⭐",s:{COM:1,CRI:1}}]}
+];
+
+/* ══════════════════════════════════════════
+   PERFIS — ESTAÇÃO IDENTIDADE
+══════════════════════════════════════════ */
+const PROFILES = {
+  COM:{
+    name:"Conector de Ideias", emoji:"🌐",
+    desc:"Você demonstra facilidade para conectar pessoas, expressar ideias com impacto e criar pontes entre mundos diferentes. Seu perfil mostra que você consegue inspirar, comunicar e liderar naturalmente.",
+    skills:[{n:"Comunicação",p:92},{n:"Conexão com pessoas",p:88},{n:"Liderança",p:85},{n:"Visão estratégica",p:78},{n:"Adaptabilidade",p:74}],
+    tags:["✨ comunicação","🌐 conexão","👥 liderança","💡 influência","🚀 visão"],
+    envs:[{i:"🎙️",t:"Comunicação e liderança",d:"Ambientes onde você inspira e conecta pessoas"},{i:"🌐",t:"Projetos colaborativos",d:"Espaços que valorizam a construção em equipe"},{i:"📣",t:"Empreendedorismo e desenvolvimento humano",d:"Contextos que precisam de vozes que mobilizam"}],
+    radar:[90,85,45,62,42,68]},
+  CRI:{
+    name:"Explorador Criativo", emoji:"✨",
+    desc:"Seu perfil mostra curiosidade, criatividade e um olhar único para o mundo. Você tem disposição para criar onde outros veem obstáculos — e descobrir onde outros veem apenas o óbvio.",
+    skills:[{n:"Criatividade",p:94},{n:"Curiosidade",p:88},{n:"Pensamento inovador",p:82},{n:"Expressão",p:79},{n:"Adaptabilidade",p:75}],
+    tags:["✨ criatividade","🔍 curiosidade","💡 inovação","🎭 expressão","🌈 originalidade"],
+    envs:[{i:"🎨",t:"Espaços criativos",d:"Arte, design, mídia e inovação"},{i:"🔬",t:"Pesquisa e descoberta",d:"Ambientes que valorizam pensar diferente"},{i:"💻",t:"Tecnologia criativa",d:"Onde criatividade e inovação se encontram"}],
+    radar:[45,42,94,88,52,48]},
+  CON:{
+    name:"Realizador Inovador", emoji:"⚡",
+    desc:"Você tende a transformar desafios em soluções e ideias em ação. Seu perfil demonstra uma disposição prática e inovadora — resolver o que precisa ser resolvido e criar o que precisa existir.",
+    skills:[{n:"Resolução de problemas",p:92},{n:"Pensamento prático",p:87},{n:"Foco em resultados",p:85},{n:"Lógica aplicada",p:80},{n:"Iniciativa",p:76}],
+    tags:["⚡ solução","🧩 lógica","🛠️ prática","🎯 foco","💪 iniciativa"],
+    envs:[{i:"⚙️",t:"Engenharia e ciências",d:"Projetos que exigem construção real"},{i:"🏗️",t:"Empreendedorismo",d:"Transformar ideias em algo concreto"},{i:"🎮",t:"Tecnologia e inovação",d:"Sistemas, produtos e soluções aplicadas"}],
+    radar:[55,50,42,65,90,58]},
+  EXP:{
+    name:"Investigador Visionário", emoji:"🔭",
+    desc:"Seu perfil demonstra curiosidade investigativa, raciocínio apurado e visão ampla. Você é movido pelo desejo de compreender padrões — e construir perspectivas que outros ainda não enxergam.",
+    skills:[{n:"Análise",p:91},{n:"Curiosidade investigativa",p:88},{n:"Pensamento crítico",p:84},{n:"Observação",p:82},{n:"Precisão",p:78}],
+    tags:["🔍 análise","🧠 investigação","📊 padrões","💡 visão","🔭 profundidade"],
+    envs:[{i:"🔬",t:"Pesquisa e ciência",d:"Ambientes que valorizam o rigor e a descoberta"},{i:"📊",t:"Estratégia e dados",d:"Contextos onde a análise gera decisões"},{i:"🏛️",t:"Reflexão e conhecimento",d:"Espaços de compreensão profunda"}],
+    radar:[50,46,60,92,55,80]},
+  VIS:{
+    name:"Visionário Relacional", emoji:"💛",
+    desc:"Você demonstra sensibilidade para pessoas, visão ampla e facilidade em perceber conexões que outros não notam. Seu perfil mostra um olhar voltado para o humano, para relações e para impacto positivo.",
+    skills:[{n:"Empatia",p:94},{n:"Conexão humana",p:92},{n:"Sensibilidade interpessoal",p:88},{n:"Visão sistêmica",p:80},{n:"Intuição",p:76}],
+    tags:["💛 empatia","🤝 conexão","🌱 cuidado","✨ sensibilidade","👁️ percepção"],
+    envs:[{i:"🤝",t:"Saúde e bem-estar",d:"Onde cuidar de pessoas é o centro"},{i:"🎓",t:"Educação e desenvolvimento",d:"Transformar vidas pelo aprendizado"},{i:"🌱",t:"Impacto social e sustentabilidade",d:"Ambientes de propósito e mudança humana"}],
+    radar:[92,55,70,55,40,44]},
+  ORG:{
+    name:"Estrategista Analítico", emoji:"♟️",
+    desc:"Você possui uma mente voltada para estruturar, planejar e executar com precisão. Seu perfil demonstra que você transforma complexidade em ordem — e visão em resultado concreto.",
+    skills:[{n:"Organização",p:93},{n:"Gestão de processos",p:87},{n:"Planejamento estratégico",p:86},{n:"Atenção a detalhes",p:83},{n:"Tomada de decisão",p:79}],
+    tags:["📋 organização","♟️ estratégia","🎯 foco","⚙️ eficiência","📊 gestão"],
+    envs:[{i:"📊",t:"Gestão e negócios",d:"Ambientes que precisam de estrutura e visão"},{i:"🏗️",t:"Projetos e operações",d:"Coordenar pessoas e recursos com maestria"},{i:"⚖️",t:"Direito e administração",d:"Contextos que exigem rigor e método"}],
+    radar:[65,90,46,70,55,90]}
+};
+
+/* ══════════════════════════════════════════
+   DADOS — FUTURE MATCH
+══════════════════════════════════════════ */
+const FM_DATA = {
+  COM:{
+    introText:"Você conecta pessoas, inspira com palavras e pensa estrategicamente. Essas são características valorizadas em muitos contextos diferentes — e que continuam sendo cada vez mais necessárias.",
+    ambientes:["🌐 Desenvolvimento humano","📣 Comunicação e mídia","🚀 Empreendedorismo","🤝 Projetos colaborativos","🎯 Marketing e branding","💼 Gestão de pessoas"],
+    careers:[{i:"🧠",n:"Psicologia"},{i:"📣",n:"Marketing"},{i:"⚖️",n:"Direito"},{i:"📰",n:"Jornalismo"},{i:"🌐",n:"Relações Internacionais"},{i:"🎯",n:"Publicidade"},{i:"📊",n:"Gestão de Projetos"},{i:"🤝",n:"Recursos Humanos"},{i:"💡",n:"Desenvolvimento Humano"}],
+    future:[{t:"Desenvolvimento Humano"},{t:"People Analytics"},{t:"IA aplicada ao humano"},{t:"Educação Tecnológica"},{t:"UX & Experiência Humana"},{t:"Mediação Humana"}],
+    fskills:[{i:"💬",n:"Comunicação eficaz",d:"Expressar ideias de forma que o outro realmente compreenda."},{i:"🧠",n:"Inteligência emocional",d:"Reconhecer e gerir emoções com consciência."},{i:"🎯",n:"Visão estratégica",d:"Conectar intenção, ação e resultado."},{i:"🔄",n:"Adaptabilidade",d:"Navegar mudanças com leveza e repertório."},{i:"🤝",n:"Colaboração",d:"Construir junto em ambientes e contextos diversos."}],
+    reflection:"Sua capacidade de conectar pessoas e transformar ideias em comunicação é um diferencial que atravessa qualquer área. Em um mundo cada vez mais acelerado, quem cria pontes entre pessoas e possibilidades tem espaço em muitos caminhos.",
+    phrases:["<strong>Você não precisa escolher apenas uma área</strong> — seu perfil funciona em contextos muito diferentes.","Comunicação, liderança e conexão são habilidades do futuro em qualquer profissão.","<strong>Autoconhecimento</strong> sobre como você se relaciona é um recurso poderoso para construir caminhos."]
+  },
+  CRI:{
+    introText:"Seu olhar criativo e sua curiosidade são recursos valiosos em um mundo que precisa constantemente de novas perspectivas — e de pessoas dispostas a criar o que ainda não existe.",
+    ambientes:["🎨 Design e criação","🎭 Arte e cultura","💡 Inovação e tecnologia","🔬 Pesquisa e descoberta","📺 Mídia e entretenimento","✏️ Educação criativa"],
+    careers:[{i:"🎨",n:"Design Gráfico"},{i:"📱",n:"UX Design"},{i:"📣",n:"Publicidade"},{i:"🏛️",n:"Arquitetura"},{i:"🎮",n:"Game Design"},{i:"🎬",n:"Cinema e Audiovisual"},{i:"✂️",n:"Moda"},{i:"💻",n:"Arte Digital"},{i:"🔬",n:"Pesquisa e Inovação"}],
+    future:[{t:"Economia Criativa"},{t:"UX & Experiência Humana"},{t:"IA Criativa"},{t:"Bem-estar Digital"},{t:"Educação Tecnológica"},{t:"Design de Impacto Social"}],
+    fskills:[{i:"✨",n:"Criatividade",d:"A habilidade mais humana e insubstituível por máquinas."},{i:"🔍",n:"Curiosidade",d:"Motor de descobertas, inovações e novas perspectivas."},{i:"🎭",n:"Narrativa",d:"Comunicar com impacto, emoção e significado."},{i:"🔄",n:"Adaptabilidade",d:"Reinventar-se diante de cenários e desafios novos."},{i:"🧠",n:"Pensamento divergente",d:"Ver além do óbvio e criar conexões inesperadas."}],
+    reflection:"Mentes criativas são cada vez mais necessárias em um mundo que precisa de novas perspectivas. Sua capacidade de criar onde outros veem obstáculos não é apenas um talento — é um recurso profissional real.",
+    phrases:["<strong>Criatividade não é exclusiva das artes</strong> — ela é fundamental em tecnologia, negócios, saúde e ciência.","Quem consegue criar conexões novas entre ideias tem uma vantagem real em praticamente qualquer área.","<strong>Seu perfil pode funcionar</strong> em áreas que você ainda nem imagina."]
+  },
+  CON:{
+    introText:"Você tem disposição natural para encarar problemas e transformar desafios em soluções. Em um mundo cada vez mais complexo, isso é um diferencial muito concreto.",
+    ambientes:["💻 Tecnologia e inovação","⚙️ Engenharia e ciências","🚀 Startups e empreendedorismo","🏗️ Projetos práticos","🔬 Pesquisa aplicada","🌱 Saúde Digital e Sustentabilidade"],
+    careers:[{i:"⚙️",n:"Engenharia"},{i:"💻",n:"Tecnologia da Informação"},{i:"🏥",n:"Medicina"},{i:"🏛️",n:"Arquitetura"},{i:"🤖",n:"Robótica"},{i:"🚀",n:"Empreendedorismo"},{i:"📱",n:"Desenvolvimento de Software"},{i:"🌱",n:"Ciências Ambientais"},{i:"📦",n:"Logística e Operações"}],
+    future:[{t:"Saúde Digital"},{t:"Automação e Robótica"},{t:"Engenharia de Software"},{t:"Energias Renováveis"},{t:"IA aplicada ao humano"},{t:"Health Tech"}],
+    fskills:[{i:"⚡",n:"Resolução de problemas",d:"Transformar desafios em soluções concretas."},{i:"🧮",n:"Pensamento analítico",d:"Estruturar informação com lógica e clareza."},{i:"🛠️",n:"Criatividade aplicada",d:"Inovar com base em necessidades reais."},{i:"🔄",n:"Adaptabilidade",d:"Aprender novas ferramentas e contextos rapidamente."},{i:"🎯",n:"Foco em execução",d:"Transformar ideias em resultados concretos."}],
+    reflection:"A capacidade de transformar desafios em soluções práticas é uma das habilidades mais valorizadas no mundo do trabalho. Em qualquer área — da tecnologia à saúde —, quem resolve problemas constrói seu espaço.",
+    phrases:["<strong>A tecnologia não substitui</strong> quem sabe pensar em soluções — ela amplia essa capacidade.","Engenheiros, desenvolvedores, médicos e empreendedores têm algo em comum: <strong>resolvem problemas</strong>.","Seu perfil tem espaço em áreas muito mais diversas do que você imagina."]
+  },
+  EXP:{
+    introText:"Você é movido pela vontade de entender como as coisas funcionam. Essa curiosidade investigativa e visão ampla são recursos valiosos em um mundo que gera informação o tempo todo.",
+    ambientes:["🔬 Pesquisa e ciência","📊 Análise e dados","♟️ Estratégia","🎓 Educação e ensino","💻 Tecnologia avançada","🏛️ Filosofia e reflexão"],
+    careers:[{i:"📊",n:"Ciência de Dados"},{i:"🔬",n:"Pesquisa Científica"},{i:"💰",n:"Economia"},{i:"🏛️",n:"Filosofia"},{i:"⚖️",n:"Direito"},{i:"🧬",n:"Bioinformática"},{i:"📈",n:"Estatística"},{i:"🔭",n:"Física"},{i:"🧠",n:"Neurociência"}],
+    future:[{t:"People Analytics"},{t:"IA aplicada ao humano"},{t:"Saúde Mental"},{t:"Educação Tecnológica"},{t:"Análise de Dados"},{t:"Ciência do Comportamento"}],
+    fskills:[{i:"🧮",n:"Pensamento analítico",d:"Estruturar dados e extrair significado profundo."},{i:"🔍",n:"Curiosidade investigativa",d:"Fazer as perguntas certas para chegar às respostas."},{i:"🎯",n:"Precisão",d:"A atenção ao detalhe que faz toda a diferença."},{i:"💡",n:"Visão de padrões",d:"Encontrar conexões que outros não percebem."},{i:"🌐",n:"Adaptabilidade tecnológica",d:"Compreender e usar ferramentas do futuro."}],
+    reflection:"Em um mundo movido por dados e informação, mentes analíticas e curiosas são cada vez mais raras e necessárias. Sua forma de pensar — investigativa e visionária — é um diferencial que atravessa muitas áreas.",
+    phrases:["<strong>Dados, análise e investigação</strong> estão presentes em praticamente todas as profissões do futuro.","Quem sabe fazer as perguntas certas tem uma vantagem única em qualquer área.","Seu perfil funciona tanto na ciência quanto em <strong>negócios, direito, filosofia e tecnologia</strong>."]
+  },
+  VIS:{
+    introText:"Você percebe o que acontece nas pessoas e nas relações com uma sensibilidade especial. Em qualquer área, quem conecta o humano faz a diferença — e isso é cada vez mais necessário.",
+    ambientes:["🤝 Saúde e bem-estar","🎓 Educação e desenvolvimento","🌱 Impacto social","💛 Saúde mental","🏘️ Comunidade e cultura","🌍 Sustentabilidade social"],
+    careers:[{i:"🧠",n:"Psicologia"},{i:"🏥",n:"Medicina"},{i:"📚",n:"Pedagogia"},{i:"🤝",n:"Serviço Social"},{i:"💊",n:"Enfermagem"},{i:"🌿",n:"Terapia Ocupacional"},{i:"💙",n:"Saúde Digital"},{i:"🥗",n:"Nutrição"},{i:"💼",n:"Recursos Humanos"}],
+    future:[{t:"Saúde Mental"},{t:"EdTech"},{t:"Bem-estar Digital"},{t:"Saúde Integrativa"},{t:"Sustentabilidade Social"},{t:"Educação Socioemocional"}],
+    fskills:[{i:"💛",n:"Inteligência emocional",d:"Compreender e gerir emoções com profundidade."},{i:"🤝",n:"Empatia",d:"Colocar-se no lugar do outro com presença real."},{i:"💬",n:"Escuta ativa",d:"Ouvindo de forma que o outro se sinta compreendido."},{i:"🔄",n:"Adaptabilidade relacional",d:"Responder com flexibilidade ao que cada pessoa precisa."},{i:"🌱",n:"Liderança humanizada",d:"Influenciar pelo cuidado, não pelo controle."}],
+    reflection:"Em um mundo cada vez mais acelerado e tecnológico, habilidades humanas continuam sendo insubstituíveis. Pessoas que conseguem compreender emoções, construir conexões e gerar impacto humano terão espaço em diferentes áreas do futuro.",
+    phrases:["As profissões de cuidado e desenvolvimento humano são algumas das <strong>mais resilientes ao futuro</strong>.","Empatia e escuta ativa são habilidades escassas e <strong>altamente valorizadas</strong> em qualquer área.","Seu perfil tem impacto real na vida das pessoas — isso é um <strong>diferencial poderoso</strong>."]
+  },
+  ORG:{
+    introText:"Você tem uma mente que transforma complexidade em estrutura. Saber organizar, planejar e executar com precisão é uma habilidade rara — e muito valorizada em praticamente qualquer contexto.",
+    ambientes:["📊 Gestão e negócios","♟️ Planejamento e estratégia","💰 Finanças e economia","🏛️ Administração","💡 Inovação e transformação","⚖️ Direito e regulação"],
+    careers:[{i:"💼",n:"Administração"},{i:"⚖️",n:"Direito"},{i:"💰",n:"Contabilidade"},{i:"📊",n:"Gestão de Projetos"},{i:"📈",n:"Finanças"},{i:"🎯",n:"Consultoria"},{i:"🔍",n:"Auditoria"},{i:"⚙️",n:"Eng. de Produção"},{i:"💡",n:"Estratégia Empresarial"}],
+    future:[{t:"People Analytics"},{t:"Transformação Digital"},{t:"Sustentabilidade Social"},{t:"IA aplicada ao humano"},{t:"Desenvolvimento Humano"},{t:"Impacto Social"}],
+    fskills:[{i:"📋",n:"Organização",d:"Criar estrutura onde há complexidade e caos."},{i:"♟️",n:"Visão estratégica",d:"Enxergar o longo prazo com ações concretas."},{i:"🎯",n:"Tomada de decisão",d:"Escolher com clareza, método e responsabilidade."},{i:"⚡",n:"Resolução de problemas",d:"Encontrar soluções dentro de sistemas e processos."},{i:"🔄",n:"Adaptabilidade",d:"Reorganizar rotas quando o cenário muda."}],
+    reflection:"Organizar o caos e criar estrutura é uma habilidade rara e muito valorizada. Em qualquer área — de negócios à saúde, da tecnologia ao direito — quem sabe gerir processos e pensar estrategicamente constrói caminhos sólidos.",
+    phrases:["<strong>Gestão, planejamento e estratégia</strong> estão presentes em todas as áreas profissionais.","Quem sabe organizar e executar tem vantagem tanto em <strong>grandes empresas quanto em novos empreendimentos</strong>.","Seu perfil é especialmente valioso em <strong>contextos de crescimento, mudança e inovação</strong>."]
+  }
+};
+
+/* ══════════════════════════════════════════
+   ESTADO
+══════════════════════════════════════════ */
+let curQ=0, sel=new Set();
+let scores={COM:0,CRI:0,CON:0,EXP:0,VIS:0,ORG:0};
+let dominantProfile='VIS';
+
+// Google Sheets — cole aqui a URL do seu Apps Script após publicar
+const APPS_SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbyRSmadZDKw4vGwRmhPYRSk-Yk-aQIHqhCTQ8uG3ZVCsk4AbwCbnJs-5uO4U-GIyY2V/exec';
+
+let studentData = {nome:'', celular:'', celularResp:'', email:'', serie:'', momentoProfissional:''};
+
+/* ══════════════════════════════════════════
+   DECORAÇÃO
+══════════════════════════════════════════ */
+(function(){
+  const c=document.getElementById('stars');
+  for(let i=0;i<70;i++){
+    const s=document.createElement('div'),sz=Math.random()*2+1;
+    const starCols=['rgba(124,58,237,.25)','rgba(13,148,136,.2)','rgba(147,51,234,.2)'];
+    Object.assign(s.style,{position:'absolute',borderRadius:'50%',width:sz+'px',height:sz+'px',background:starCols[Math.floor(Math.random()*starCols.length)],left:Math.random()*100+'%',top:Math.random()*100+'%',opacity:Math.random()*.5+.1,animation:`twinkle ${3+Math.random()*4}s ${Math.random()*4}s linear infinite`});
+    c.appendChild(s);
+  }
+  const cols=['#7C3AED','#0D9488','#9333EA','#14B8A6','#a78bfa'];
+  for(let i=0;i<18;i++){
+    const p=document.createElement('div');p.className='particle';const sz=2+Math.random()*4;
+    Object.assign(p.style,{width:sz+'px',height:sz+'px',left:Math.random()*100+'vw',background:cols[Math.floor(Math.random()*cols.length)],animationDuration:(7+Math.random()*9)+'s',animationDelay:(Math.random()*6)+'s',opacity:.25+Math.random()*.3});
+    document.body.appendChild(p);
+  }
+})();
+
+/* ══════════════════════════════════════════
+   CADASTRO — FUNÇÕES
+══════════════════════════════════════════ */
+function selectMomento(el, val){
+  document.querySelectorAll('.momento-card').forEach(c=>c.classList.remove('sel'));
+  el.classList.add('sel');
+  studentData.momentoProfissional = val;
+}
+
+function submitCadastro(){
+  const nome  = document.getElementById('f-nome').value.trim();
+  const cel   = document.getElementById('f-cel').value.trim();
+  const celR  = document.getElementById('f-celresp').value.trim();
+  const email = document.getElementById('f-email').value.trim();
+  const serie = document.getElementById('f-serie').value;
+  const erro  = document.getElementById('cad-error');
+
+  if(!nome){erro.textContent='Por favor, informe seu nome.';document.getElementById('f-nome').focus();return}
+  if(!cel || cel.replace(/\D/g,'').length < 10){erro.textContent='Informe um WhatsApp válido com DDD.';document.getElementById('f-cel').focus();return}
+  if(!celR || celR.replace(/\D/g,'').length < 10){erro.textContent='Informe o WhatsApp do responsável com DDD.';document.getElementById('f-celresp').focus();return}
+  if(!email || !email.includes('@')){erro.textContent='Informe um e-mail válido.';document.getElementById('f-email').focus();return}
+  if(!serie){erro.textContent='Selecione a série que está cursando.';document.getElementById('f-serie').focus();return}
+  if(!studentData.momentoProfissional){erro.textContent='Selecione como você está em relação à escolha profissional.';return}
+
+  erro.textContent='';
+  studentData.nome  = nome;
+  studentData.celular = cel;
+  studentData.celularResp = celR;
+  studentData.email = email;
+  studentData.serie = serie;
+  showScreen('screen-intro');
+}
+
+/* ══════════════════════════════════════════
+   GOOGLE SHEETS + WHATSAPP
+══════════════════════════════════════════ */
+function cleanPhone(p){
+  const d = p.replace(/\D/g,'');
+  return d.startsWith('55') ? d : '55'+d;
+}
+
+function sendToSheets(){
+  if(!APPS_SCRIPT_URL || APPS_SCRIPT_URL.includes('COLE_AQUI')) return;
+  const P = PROFILES[dominantProfile];
+  const FM = FM_DATA[dominantProfile];
+  const payload = {
+    nome:                 studentData.nome,
+    celular:              studentData.celular,
+    celularResp:          studentData.celularResp,
+    email:                studentData.email,
+    serie:                studentData.serie,
+    momentoProfissional:  studentData.momentoProfissional,
+    perfilCodigo:         dominantProfile,
+    perfilNome:           P.emoji + ' ' + P.name,
+    perfilDescricao:      P.desc,
+    habilidades:          P.skills.map(s=>s.n+' ('+s.p+'%)').join(' | '),
+    palavrasChave:        P.tags.join(', '),
+    ambientes:            P.envs.map(e=>e.t).join(' | '),
+    caminhosProfissionais:FM.careers.map(c=>c.n).join(' | '),
+    areasFuturo:          FM.future.map(f=>f.t).join(' | '),
+    habilidadesFuturo:    FM.fskills.map(s=>s.n).join(' | '),
+    reflexao:             FM.reflection
+  };
+  fetch(APPS_SCRIPT_URL, {
+    method:'POST',
+    mode:'no-cors',
+    headers:{'Content-Type':'application/json'},
+    body: JSON.stringify(payload)
+  }).catch(()=>{});
+}
+
+function generateWhatsAppLink(){
+  const P = PROFILES[dominantProfile];
+  const FM = FM_DATA[dominantProfile];
+  const phone = cleanPhone(studentData.celular);
+  const nome = studentData.nome.split(' ')[0];
+  const text =
+`🗺️ *MapeiAí Experience — Resultado*\n\n` +
+`Oi ${nome}! Aqui está o seu resultado da feira 😊\n\n` +
+`*${P.emoji} Perfil: ${P.name}*\n${P.desc.slice(0,120)}...\n\n` +
+`*✦ Suas principais habilidades:*\n${P.skills.slice(0,3).map(s=>`• ${s.n} (${s.p}%)`).join('\n')}\n\n` +
+`*✦ Caminhos que combinam com você:*\n${FM.careers.slice(0,5).map(c=>`• ${c.i} ${c.n}`).join('\n')}\n\n` +
+`*✦ Áreas em crescimento:*\n${FM.future.slice(0,4).map(f=>`• 🔮 ${f.t}`).join('\n')}\n\n` +
+`_Criado por Bruna Lôbo · Psicóloga · MapeiAí Experience_`;
+  return `https://wa.me/${phone}?text=${encodeURIComponent(text)}`;
+}
+
+/* ══════════════════════════════════════════
+   TRANSIÇÃO
+══════════════════════════════════════════ */
+function showScreen(id,delay=0){
+  setTimeout(()=>{
+    document.querySelectorAll('.screen').forEach(s=>{
+      if(s.id!==id){s.classList.add('exit');setTimeout(()=>s.classList.remove('active','exit'),500)}
+    });
+    setTimeout(()=>{const t=document.getElementById(id);t.classList.add('active');t.scrollTop=0},240);
+  },delay);
+}
+
+/* ══════════════════════════════════════════
+   ESTAÇÃO 01 — FLUXO
+══════════════════════════════════════════ */
+function startExperience(){
+  buildDots();renderQ(0);showScreen('screen-questions');
+}
+function buildDots(){
+  document.getElementById('dots-row').innerHTML=QUESTIONS.map((_,i)=>`<div class="dot${i===0?' active':''}" id="d${i}"></div>`).join('');
+}
+function updateDots(qi){
+  QUESTIONS.forEach((_,i)=>{const d=document.getElementById('d'+i);d.className='dot'+(i<qi?' done':i===qi?' active':'')});
+  document.getElementById('prog-fill').style.width=((qi/QUESTIONS.length)*100)+'%';
+}
+function renderQ(qi){
+  const q=QUESTIONS[qi];sel.clear();updateDots(qi);
+  const g=q.opts.length>=6?'g3':'';
+  document.getElementById('q-wrap').innerHTML=`
+    <p class="q-phase">✦ ${q.phase} · Pergunta ${q.id} de ${QUESTIONS.length}</p>
+    <h2 class="q-text">${q.text}</h2>
+    ${q.multi?`<p class="q-hint">Escolha até ${q.max} opções</p>`:''}
+    <div class="opts-grid ${g}" id="opts">
+      ${q.opts.map((o,i)=>`<div class="opt" onclick="toggle(${i})">
+        <span class="opt-check">✓</span><span class="opt-icon">${o.i}</span>
+        <span class="opt-label">${o.l}</span></div>`).join('')}
+    </div>`;
+  const w=document.getElementById('q-wrap');
+  w.style.animation='none';void w.offsetHeight;w.style.animationName='fadeSlide';w.style.animationDuration='.4s';
+  refreshBtn();
+}
+function toggle(i){
+  const q=QUESTIONS[curQ],card=document.querySelectorAll('.opt')[i];
+  if(q.multi){
+    if(sel.has(i)){sel.delete(i);card.classList.remove('sel')}
+    else if(sel.size<q.max){sel.add(i);card.classList.add('sel')}
+    else{card.style.boxShadow='0 0 16px rgba(236,72,153,.7)';setTimeout(()=>card.style.boxShadow='',500)}
+  }else{
+    document.querySelectorAll('.opt').forEach(c=>c.classList.remove('sel'));
+    sel.clear();sel.add(i);card.classList.add('sel');
+  }
+  refreshBtn();
+}
+function refreshBtn(){
+  const q=QUESTIONS[curQ],ok=q.multi?sel.size>0:sel.size===1;
+  const btn=document.getElementById('btn-next');btn.classList.toggle('on',ok);
+  btn.textContent=curQ===QUESTIONS.length-1?'Ver meu perfil ✨':'Próxima →';
+}
+function nextQ(){
+  const q=QUESTIONS[curQ];
+  sel.forEach(idx=>Object.entries(q.opts[idx].s).forEach(([k,v])=>scores[k]=(scores[k]||0)+v));
+  if(curQ<QUESTIONS.length-1){curQ++;renderQ(curQ)}else{showResults()}
+}
+
+/* ══════════════════════════════════════════
+   RESULTADO — IDENTIDADE
+══════════════════════════════════════════ */
+function showResults(){
+  let top='VIS',mx=-1;
+  Object.entries(scores).forEach(([k,v])=>{if(v>mx){mx=v;top=k}});
+  dominantProfile=top;
+  const P=PROFILES[top];
+  document.getElementById('prog-fill').style.width='100%';
+  document.querySelectorAll('.dot').forEach(d=>d.className='dot done');
+
+  document.getElementById('result-wrap').innerHTML=`
+    <div class="res-header">
+      <div class="chip chip-purple" style="margin-bottom:14px">✦ Seu Perfil Identitário ✦</div>
+      <span class="profile-emoji">${P.emoji}</span>
+      <h2 class="profile-name">${P.name}</h2>
+      <p class="profile-desc">${P.desc}</p>
+    </div>
+    <div class="card">
+      <p class="card-title">✦ Seu perfil demonstra</p>
+      ${P.skills.map((s,i)=>`<div class="skill-row">
+        <div class="skill-meta"><span class="skill-name"><span class="skill-dot"></span>${s.n}</span><span class="skill-pct">${s.p}%</span></div>
+        <div class="bar-bg"><div class="bar-fill" id="bf${i}"></div></div></div>`).join('')}
+    </div>
+    <div class="card">
+      <p class="card-title">✦ Palavras-chave do seu perfil</p>
+      <div class="tags">${P.tags.map((t,i)=>`<span class="tag tag-purple" style="animation-delay:${i*.1}s">${t}</span>`).join('')}</div>
+    </div>
+    <div class="card">
+      <p class="card-title">✦ Você pode se identificar com</p>
+      ${P.envs.map((e,i)=>`<div class="env" style="animation-delay:${i*.12}s"><span class="env-icon">${e.i}</span><div class="env-txt"><strong>${e.t}</strong><span>${e.d}</span></div></div>`).join('')}
+    </div>
+    <div class="card">
+      <p class="card-title">✦ Mapa das suas dimensões</p>
+      <div class="radar-wrap"><canvas id="radar" width="280" height="240"></canvas></div>
+    </div>
+    <div class="result-cta">
+      <p class="cta-desc">Agora vamos descobrir como suas características, habilidades e interesses podem conversar com <strong>possibilidades profissionais e profissões do futuro.</strong></p>
+      <button class="btn-wide grad-teal" onclick="goToFutureMatch()">
+        🚀 Continuar para Future Match <span class="arrow">→</span>
+      </button>
+    </div>`;
+
+  showScreen('screen-result');
+  setTimeout(()=>{
+    P.skills.forEach((s,i)=>setTimeout(()=>{const el=document.getElementById('bf'+i);if(el)el.style.width=s.p+'%'},i*140));
+    setTimeout(()=>drawRadar(P.radar),500);
+  },550);
+}
+
+function drawRadar(vals){
+  const canvas=document.getElementById('radar');if(!canvas)return;
+  const ctx=canvas.getContext('2d'),W=canvas.width,H=canvas.height,cx=W/2,cy=H/2,R=Math.min(W,H)/2-28;
+  const lbls=['Social','Estratégico','Criativo','Analítico','Prático','Organizado'],n=6;
+  ctx.clearRect(0,0,W,H);
+  for(let lv=1;lv<=5;lv++){ctx.beginPath();for(let i=0;i<n;i++){const a=(i/n)*Math.PI*2-Math.PI/2,r=R*lv/5;i===0?ctx.moveTo(cx+r*Math.cos(a),cy+r*Math.sin(a)):ctx.lineTo(cx+r*Math.cos(a),cy+r*Math.sin(a));}ctx.closePath();ctx.strokeStyle='rgba(124,58,237,.12)';ctx.lineWidth=1;ctx.stroke()}
+  for(let i=0;i<n;i++){const a=(i/n)*Math.PI*2-Math.PI/2;ctx.beginPath();ctx.moveTo(cx,cy);ctx.lineTo(cx+R*Math.cos(a),cy+R*Math.sin(a));ctx.strokeStyle='rgba(124,58,237,.1)';ctx.lineWidth=1;ctx.stroke()}
+  const nv=vals.map(v=>v/100);
+  ctx.beginPath();for(let i=0;i<n;i++){const a=(i/n)*Math.PI*2-Math.PI/2,r=R*nv[i];i===0?ctx.moveTo(cx+r*Math.cos(a),cy+r*Math.sin(a)):ctx.lineTo(cx+r*Math.cos(a),cy+r*Math.sin(a));}ctx.closePath();
+  const g=ctx.createRadialGradient(cx,cy,0,cx,cy,R);g.addColorStop(0,'rgba(124,58,237,.55)');g.addColorStop(1,'rgba(13,148,136,.25)');ctx.fillStyle=g;ctx.fill();ctx.strokeStyle='#7C3AED';ctx.lineWidth=2.5;ctx.stroke();
+  for(let i=0;i<n;i++){const a=(i/n)*Math.PI*2-Math.PI/2,r=R*nv[i];ctx.beginPath();ctx.arc(cx+r*Math.cos(a),cy+r*Math.sin(a),4.5,0,Math.PI*2);ctx.fillStyle='#a78bfa';ctx.fill()}
+  ctx.font='bold 9px system-ui';ctx.fillStyle='rgba(26,15,58,.55)';ctx.textAlign='center';ctx.textBaseline='middle';
+  for(let i=0;i<n;i++){const a=(i/n)*Math.PI*2-Math.PI/2,lr=R+22;ctx.fillText(lbls[i],cx+lr*Math.cos(a),cy+lr*Math.sin(a))}
+}
+
+/* ══════════════════════════════════════════
+   FUTURE MATCH — FLUXO
+══════════════════════════════════════════ */
+function goToFutureMatch(){
+  const P=PROFILES[dominantProfile];
+  document.getElementById('mini-emoji').textContent=P.emoji;
+  document.getElementById('mini-name').textContent=P.name;
+  showScreen('screen-fm-intro');
+}
+
+function showFMProfile(){
+  const P=PROFILES[dominantProfile],FM=FM_DATA[dominantProfile];
+  document.getElementById('fm-profile-wrap').innerHTML=`
+    <div class="fm-header">
+      <p class="fm-station-label">✦ Future Match · Passo 01</p>
+      <h2 class="fm-section-title">🌎 Possibilidades que podem<br>conversar com você</h2>
+      <p class="fm-intro-text">${FM.introText}</p>
+    </div>
+    <div class="card teal-border">
+      <p class="card-title">✦ Seu perfil demonstra</p>
+      ${P.skills.map((s,i)=>`<div class="skill-row">
+        <div class="skill-meta"><span class="skill-name"><span class="skill-dot" style="background:var(--grad-fm)"></span>${s.n}</span><span class="skill-pct" style="color:var(--teal)">${s.p}%</span></div>
+        <div class="bar-bg"><div class="bar-fill teal" id="fmbf${i}"></div></div></div>`).join('')}
+    </div>
+    <div class="card teal-border">
+      <p class="card-title">✦ Ambientes que podem combinar com você</p>
+      <div class="tags">${FM.ambientes.map((a,i)=>`<span class="amb-tag" style="animation-delay:${i*.08}s">${a}</span>`).join('')}</div>
+    </div>
+    <button class="btn-wide grad-teal" onclick="showFMCareers()">🌟 Ver caminhos profissionais <span class="arrow">→</span></button>`;
+
+  showScreen('screen-fm-profile');
+  setTimeout(()=>P.skills.forEach((s,i)=>setTimeout(()=>{const el=document.getElementById('fmbf'+i);if(el)el.style.width=s.p+'%'},i*130)),500);
+}
+
+function showFMCareers(){
+  const FM=FM_DATA[dominantProfile];
+  document.getElementById('fm-careers-wrap').innerHTML=`
+    <div class="fm-header">
+      <p class="fm-station-label">✦ Future Match · Passo 02</p>
+      <h2 class="fm-section-title">🌟 Caminhos que podem<br>conversar com você</h2>
+      <p class="fm-intro-text">Esses caminhos <strong>não são os únicos possíveis</strong>.<br>São áreas que tendem a combinar com características importantes do seu perfil.</p>
+    </div>
+    <div class="card green-border">
+      <p class="card-title-green">✦ Possibilidades relacionadas ao seu perfil</p>
+      <div class="careers-grid">
+        ${FM.careers.map((c,i)=>`<div class="career-card" style="animation-delay:${i*.07}s">
+          <span class="career-icon">${c.i}</span><span class="career-name">${c.n}</span>
+        </div>`).join('')}
+      </div>
+    </div>
+    <div class="card" style="background:rgba(16,185,129,.04);border-color:rgba(16,185,129,.15)">
+      <p style="font-size:13px;color:var(--muted);line-height:1.75;text-align:center">
+        <span style="font-size:20px">💡</span><br>
+        Percebe como seu perfil pode conversar com áreas muito diferentes?<br>
+        <strong style="color:var(--text)">Não existe um único caminho.</strong>
+      </p>
+    </div>
+    <button class="btn-wide grad-teal" onclick="showFMFuture()">🚀 Explorar tendências do futuro <span class="arrow">→</span></button>`;
+  showScreen('screen-fm-careers');
+}
+
+function showFMFuture(){
+  const FM=FM_DATA[dominantProfile];
+  document.getElementById('fm-future-wrap').innerHTML=`
+    <div class="fm-header">
+      <p class="fm-station-label">✦ Future Match · Passo 03</p>
+      <h2 class="fm-section-title">🚀 Áreas em crescimento &<br>habilidades do futuro</h2>
+      <p class="fm-intro-text">Tendências do mundo do trabalho conectadas ao seu perfil e às <strong>habilidades que o futuro vai exigir</strong>.</p>
+    </div>
+    <div class="card green-border">
+      <p class="card-title-green">✦ Áreas em crescimento conectadas a você</p>
+      <div class="future-grid">
+        ${FM.future.map((f,i)=>`<span class="future-tag" style="animation-delay:${i*.1}s">🔮 ${f.t}</span>`).join('')}
+      </div>
+    </div>
+    <div class="card teal-border">
+      <p class="card-title">✦ Habilidades do futuro relacionadas ao seu perfil</p>
+      ${FM.fskills.map((s,i)=>`<div class="fskill" style="animation-delay:${i*.1}s">
+        <span class="fskill-icon">${s.i}</span>
+        <div class="fskill-info"><strong>${s.n}</strong><span>${s.d}</span></div>
+      </div>`).join('')}
+    </div>
+    <button class="btn-wide grad-teal" onclick="showFMReflection()">✨ Continuar reflexão <span class="arrow">→</span></button>`;
+  showScreen('screen-fm-future');
+}
+
+function showFMReflection(){
+  const FM=FM_DATA[dominantProfile];
+  document.getElementById('fm-reflection-wrap').innerHTML=`
+    <div class="fm-header">
+      <p class="fm-station-label">✦ Future Match · Passo 04</p>
+      <h2 class="fm-section-title">✨ Reflexão Final</h2>
+    </div>
+    <div class="quote-block">
+      <span class="quote-icon">🌍</span>
+      <p class="quote-text">${FM.reflection}</p>
+    </div>
+    <div class="card">
+      <p class="card-title">✦ Para pensar</p>
+      ${FM.phrases.map(ph=>`<div class="phrase-row"><span class="phrase-bullet">✦</span><p class="phrase-txt">${ph}</p></div>`).join('')}
+    </div>
+    <div class="card teal-border">
+      <p class="card-title">✦ Para lembrar</p>
+      <div class="phrase-row"><span class="phrase-bullet">✅</span><p class="phrase-txt"><strong>Você não precisa decidir tudo agora.</strong> Seu caminho pode mudar e continuar fazendo sentido.</p></div>
+      <div class="phrase-row"><span class="phrase-bullet">✅</span><p class="phrase-txt"><strong>Autoconhecimento</strong> ajuda a construir escolhas mais conscientes ao longo do tempo.</p></div>
+      <div class="phrase-row"><span class="phrase-bullet">✅</span><p class="phrase-txt"><strong>Escolher também é experimentar.</strong> Possibilidades se revelam na prática.</p></div>
+      <div class="phrase-row"><span class="phrase-bullet">✅</span><p class="phrase-txt">Seu caminho pode mudar — <strong>e continuar fazendo sentido.</strong></p></div>
+    </div>
+    <div class="big-close">
+      <p class="big-close-text">🚀 Seu futuro pode ser maior<br>do que uma única profissão.</p>
+      <p class="big-close-sub">As habilidades que você desenvolve e as experiências que constrói<br>são mais importantes do que a profissão que você escolhe hoje.</p>
+    </div>
+    <button class="btn-wide grad-teal" onclick="showFMCTA()">✨ Quero explorar mais meu perfil <span class="arrow">→</span></button>`;
+  showScreen('screen-fm-reflection');
+}
+
+function showFMCTA(){
+  const nome = studentData.nome ? studentData.nome.split(' ')[0] : '';
+  const nomeStr = nome ? `, <strong style="color:var(--text)">${nome}</strong>` : '';
+
+  document.getElementById('fm-cta-wrap').innerHTML=`
+    <div class="fm-header">
+      <p class="fm-station-label">✦ Future Match · Passo 05</p>
+      <h2 class="fm-section-title">✨ Parabéns${nomeStr}!<br>Experiência concluída 🎉</h2>
+      <p class="fm-intro-text">Uma <strong>Sessão de Mapeamento</strong> individual pode ajudar você a explorar com mais profundidade o que você vivenciou aqui.</p>
+    </div>
+
+    <div class="card green-border">
+      <p class="card-title-green">✦ O que você pode explorar</p>
+      <div class="cta-benefits">
+        <div class="benefit" style="animation-delay:.05s">
+          <span class="ben-icon">🔎</span>
+          <div class="ben-txt"><strong>O que realmente move você</strong><span>Seus interesses mais profundos</span></div>
+        </div>
+        <div class="benefit" style="animation-delay:.1s">
+          <span class="ben-icon">🌎</span>
+          <div class="ben-txt"><strong>Caminhos que fazem sentido</strong><span>Possibilidades alinhadas a você</span></div>
+        </div>
+        <div class="benefit" style="animation-delay:.15s">
+          <span class="ben-icon">🧠</span>
+          <div class="ben-txt"><strong>Clareza para decidir</strong><span>Reduzir ansiedade sobre o futuro</span></div>
+        </div>
+        <div class="benefit" style="animation-delay:.2s">
+          <span class="ben-icon">🚀</span>
+          <div class="ben-txt"><strong>Seu projeto de futuro</strong><span>Construção consciente de caminhos</span></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="card" style="background:linear-gradient(135deg,rgba(37,211,102,.08),rgba(6,182,212,.06));border-color:rgba(37,211,102,.3);text-align:center">
+      <p class="card-title-green">✦ Receba seu resultado no WhatsApp</p>
+      <p style="font-size:13px;color:var(--muted);line-height:1.65;margin-bottom:14px">
+        Clique abaixo para abrir o WhatsApp com seu resultado personalizado já preenchido. É só enviar! 📲
+      </p>
+      <a id="wa-personal-btn" href="#" target="_blank" rel="noopener"
+        style="display:inline-flex;align-items:center;gap:10px;background:linear-gradient(135deg,#25d366,#128c7e);color:#fff;padding:14px 28px;border-radius:14px;text-decoration:none;font-size:15px;font-weight:800;letter-spacing:1px;box-shadow:0 4px 22px rgba(37,211,102,.4);transition:transform .2s,box-shadow .2s"
+        onmouseover="this.style.transform='translateY(-2px)';this.style.boxShadow='0 8px 30px rgba(37,211,102,.5)'"
+        onmouseout="this.style.transform='';this.style.boxShadow='0 4px 22px rgba(37,211,102,.4)'">
+        <span style="font-size:20px">📲</span> Enviar resultado para mim
+      </a>
+    </div>
+
+    <div class="qr-section">
+      <p class="qr-label">✦ Quer aprofundar seu resultado?</p>
+      <div class="bruna-contact" style="margin-bottom:16px">
+        <span class="bruna-avatar">👩‍💼</span>
+        <div class="bruna-info">
+          <strong>Instituto Bruna Lôbo</strong>
+          <span>Psicóloga • Orientação Profissional • Desenvolvimento Humano</span>
+        </div>
+      </div>
+      <p style="font-size:13px;color:var(--muted);line-height:1.65;margin-bottom:16px">
+        Uma <strong style="color:var(--text)">Sessão de Mapeamento</strong> individual pode te ajudar a explorar com mais profundidade o que você vivenciou aqui. 🌱
+      </p>
+      <a href="https://wa.me/message/FS67WWCYOUOHF1" target="_blank" rel="noopener"
+        style="display:flex;align-items:center;justify-content:center;gap:10px;background:linear-gradient(135deg,#25d366,#128c7e);color:#fff;padding:15px 28px;border-radius:14px;text-decoration:none;font-size:15px;font-weight:800;letter-spacing:1px;box-shadow:0 4px 22px rgba(37,211,102,.4);transition:transform .2s,box-shadow .2s"
+        onmouseover="this.style.transform='translateY(-2px)';this.style.boxShadow='0 8px 30px rgba(37,211,102,.5)'"
+        onmouseout="this.style.transform='';this.style.boxShadow='0 4px 22px rgba(37,211,102,.4)'">
+        <span style="font-size:22px">💬</span> Falar com a Bruna no WhatsApp
+      </a>
+    </div>
+
+    <div class="restart-row">
+      <button class="btn-restart" onclick="restartExperience()">↩ Reiniciar para o próximo</button>
+    </div>`;
+
+  showScreen('screen-fm-cta');
+
+  // Preenche link WhatsApp personalizado
+  setTimeout(()=>{
+    const waBtn = document.getElementById('wa-personal-btn');
+    if(waBtn && studentData.celular){
+      waBtn.href = generateWhatsAppLink();
+    } else if(waBtn){
+      waBtn.closest('.card').style.display='none';
+    }
+  },200);
+
+
+  // Envia dados ao Google Sheets
+  setTimeout(()=>sendToSheets(), 600);
+}
+
+function drawFallbackQR(container){
+  container.innerHTML=`<svg viewBox="0 0 21 21" width="160" height="160" xmlns="http://www.w3.org/2000/svg" style="display:block">
+    <rect width="21" height="21" fill="white"/>
+    <rect x="1" y="1" width="7" height="7" fill="none" stroke="#07071a" stroke-width="1"/>
+    <rect x="3" y="3" width="3" height="3" fill="#07071a"/>
+    <rect x="13" y="1" width="7" height="7" fill="none" stroke="#07071a" stroke-width="1"/>
+    <rect x="15" y="3" width="3" height="3" fill="#07071a"/>
+    <rect x="1" y="13" width="7" height="7" fill="none" stroke="#07071a" stroke-width="1"/>
+    <rect x="3" y="15" width="3" height="3" fill="#07071a"/>
+    <rect x="9" y="1" width="1" height="1" fill="#07071a"/><rect x="11" y="1" width="1" height="1" fill="#07071a"/>
+    <rect x="9" y="3" width="2" height="1" fill="#07071a"/><rect x="10" y="5" width="1" height="1" fill="#07071a"/>
+    <rect x="9" y="7" width="1" height="2" fill="#07071a"/><rect x="11" y="6" width="1" height="1" fill="#07071a"/>
+    <rect x="10" y="9" width="1" height="1" fill="#07071a"/><rect x="1" y="9" width="2" height="1" fill="#07071a"/>
+    <rect x="4" y="9" width="1" height="2" fill="#07071a"/><rect x="6" y="10" width="2" height="1" fill="#07071a"/>
+    <rect x="1" y="11" width="1" height="1" fill="#07071a"/><rect x="3" y="11" width="1" height="1" fill="#07071a"/>
+    <rect x="12" y="9" width="2" height="1" fill="#07071a"/><rect x="15" y="9" width="1" height="2" fill="#07071a"/>
+    <rect x="17" y="10" width="2" height="1" fill="#07071a"/><rect x="13" y="11" width="1" height="1" fill="#07071a"/>
+    <rect x="16" y="12" width="1" height="1" fill="#07071a"/><rect x="12" y="13" width="2" height="1" fill="#07071a"/>
+    <rect x="15" y="14" width="2" height="1" fill="#07071a"/><rect x="13" y="16" width="1" height="1" fill="#07071a"/>
+    <rect x="17" y="15" width="2" height="3" fill="#07071a"/><rect x="12" y="18" width="3" height="1" fill="#07071a"/>
+    <rect x="9" y="12" width="1" height="7" fill="#07071a" opacity=".4"/><rect x="11" y="14" width="1" height="1" fill="#07071a"/>
+    <rect x="10" y="17" width="1" height="2" fill="#07071a"/>
+  </svg>`;
+}
+
+function restartExperience(){
+  curQ=0;sel.clear();scores={COM:0,CRI:0,CON:0,EXP:0,VIS:0,ORG:0};dominantProfile='VIS';
+  studentData={nome:'',celular:'',celularResp:'',email:'',serie:'',momentoProfissional:''};
+  // Limpa formulário de cadastro
+  ['f-nome','f-cel','f-celresp','f-email'].forEach(id=>{const el=document.getElementById(id);if(el)el.value=''});
+  const serie=document.getElementById('f-serie');if(serie)serie.selectedIndex=0;
+  document.querySelectorAll('.momento-card').forEach(c=>c.classList.remove('sel'));
+  const erro=document.getElementById('cad-error');if(erro)erro.textContent='';
+  document.getElementById('prog-fill').style.width='0%';
+  showScreen('screen-master');
+}
+</script>
+</body>
+</html>
